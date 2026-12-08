@@ -37,5 +37,5 @@ installed in it, see `provisioning/container/Containerfile-dev`):
 ```bash
 docker compose build dev-dsmr-app
 ```
-If it fails, stop and report the failing step; do not commit or push. If no container runtime is available here, ask the user to run
-the build on the container host and wait for their confirmation first. Never commit or push dependency updates without it.
+The agent never runs on the container host: always ask the user to run the build there and wait for their confirmation first.
+If it fails, stop and report the failing step; do not commit or push. Never commit or push dependency updates without it.

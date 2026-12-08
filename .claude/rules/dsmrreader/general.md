@@ -99,9 +99,9 @@ even when every step of the quality pipeline passes.
 docker compose build dev-dsmr-app
 ```
 
-- Run it when a container runtime is available. If it fails, stop and report the failing step — do not commit or push.
-- When no container runtime is available (`docker` missing in the agent environment), the check cannot be skipped:
-  ask the user to run the build on the container host and wait for their confirmation before committing or pushing.
+- The agent never runs on the container host, so it cannot run this build itself: always ask the user to run it on the
+  container host and wait for their confirmation before committing or pushing. If the user reports a failure, stop and
+  report the failing step.
 - Never mark such a change as done on the strength of the quality pipeline alone.
 
 ---

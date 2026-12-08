@@ -46,7 +46,7 @@ If the browser binary is missing (`Executable doesn't exist`), run `poetry run p
 ```bash
 docker compose build dev-dsmr-app
 ```
-If no container runtime is available here, ask the user to run it on the container host and wait for their confirmation. Do not commit or push these changes before the build has succeeded.
+The agent never runs on the container host: always ask the user to run it there and wait for their confirmation. Do not commit or push these changes before the build has succeeded.
 
 Report results for each step. Stop and report if any step fails.
 
