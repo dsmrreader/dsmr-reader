@@ -24,14 +24,8 @@ def hex_color_to_rgb(hex_color: str) -> Any:
 
 def get_translated_string(text: str, language: str = "nl") -> str:
     """Forces translation of a string in a language."""
-    # Credits to: http://www.technomancy.org/python/django-i18n-manually-turn-on-a-language/
-    old_lang = translation.get_language() or language
-
-    translation.activate(language)
-    translated_text = _(text)
-    translation.activate(old_lang)
-
-    return translated_text
+    with translation.override(language):
+        return _(text)
 
 
 def display_dashboard_message(message: str | _StrOrPromise, redirect_to: Optional[str] = None) -> None:
