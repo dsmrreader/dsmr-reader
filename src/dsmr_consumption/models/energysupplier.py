@@ -76,6 +76,44 @@ class EnergySupplierPrice(ModelUpdateMixin, models.Model):
         ),
     )
 
+    grid_electricity_annual = models.DecimalField(
+        _("Electricity network charges (€/year)"),
+        max_digits=12,
+        decimal_places=4,
+        default=0,
+        validators=[MinValueValidator(0)],
+    )
+    grid_gas_annual = models.DecimalField(
+        _("Gas network charges (€/year)"), max_digits=12, decimal_places=4, default=0, validators=[MinValueValidator(0)]
+    )
+    tax_reduction_annual = models.DecimalField(
+        _("Energy tax reduction (€/year)"),
+        max_digits=12,
+        decimal_places=4,
+        default=0,
+        validators=[MinValueValidator(0)],
+    )
+
+    supplier = models.CharField(_("Supplier"), max_length=120, blank=True)
+    dynamic = models.BooleanField(_("Dynamic electricity contract"), default=False)
+    source = models.CharField(
+        _("Price source"),
+        max_length=24,
+        choices=[("manual", _("Manual import")), ("energyzero", "EnergyZero")],
+        default="energyzero",
+    )
+    interval = models.PositiveSmallIntegerField(
+        _("Price interval"), choices=[(60, _("Hourly")), (15, _("Quarter-hourly"))], default=60
+    )
+    dynamic_gas = models.BooleanField(_("Dynamic gas (gas day starts at 06:00)"), default=False)
+    purchase_fee = models.DecimalField(_("Purchase fee €/kWh"), max_digits=10, decimal_places=6, default=0)
+    return_fee = models.DecimalField(_("Feed-in deduction €/kWh"), max_digits=10, decimal_places=6, default=0)
+    energy_tax = models.DecimalField(_("Electricity tax €/kWh"), max_digits=10, decimal_places=6, default=0)
+    gas_fee = models.DecimalField(_("Gas fee €/m³"), max_digits=10, decimal_places=6, default=0)
+    gas_tax = models.DecimalField(_("Gas tax €/m³"), max_digits=10, decimal_places=6, default=0)
+    vat = models.DecimalField(_("Purchase VAT (%)"), max_digits=10, decimal_places=6, default=21)
+    return_vat = models.DecimalField(_("Feed-in VAT (%)"), max_digits=10, decimal_places=6, default=0)
+
     def __str__(self):
         return self.description or gettext("Energy supplier price contract")
 
@@ -83,3 +121,14 @@ class EnergySupplierPrice(ModelUpdateMixin, models.Model):
         default_permissions: ClassVar[tuple[str, ...]] = tuple()
         verbose_name = _("Energy supplier (price) contract")
         verbose_name_plural = _("Energy supplier (price) contracts")
+
+
+class MarketDay(models.Model):
+    source = models.CharField(max_length=24)
+    day = models.DateField()
+    interval = models.PositiveSmallIntegerField()
+    prices = models.JSONField()
+    fetched = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = (("source", "day", "interval"),)
