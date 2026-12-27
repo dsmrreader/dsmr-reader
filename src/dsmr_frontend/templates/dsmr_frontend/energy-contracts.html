@@ -1,5 +1,6 @@
 {% extends "dsmr_frontend/base.html" %}
 {% load humanize %}
+{% load grid_costs %}
 
 {% load static %}
 
@@ -152,16 +153,7 @@
                                         </tr>
                                     {% endif %}
 
-                                    {# Fixed cost #}
-                                    {% if current.summary.fixed_cost %}
-                                        <tr>
-                                            <td colspan="3">{% translate "Fixed costs" %}</td>
-                                            <td>
-                                                <span class="badge bg-black badge-type-cost">{{ current.summary.fixed_cost|default:'-'|decimal_html }}</span>
-                                            </td>
-                                        </tr>
-                                    {% endif %}
-
+                                    {% include "dsmr_consumption/fixed_rows.html" with costs=current.summary only %}
                                     {# Grand totals #}
                                     <tr class="highlight">
                                         <td style="font-weight: bold;" colspan="3">{% translate "Total costs" %}</td>
@@ -240,10 +232,20 @@
                                         </tr>
                                     {% endif %}
 
+                                    {% for label, amount in current.annual|annual_rows %}
+                                        <tr class="contract-details xhr-hidden">
+                                            <td colspan="3">
+                                                <small>{{ label }} {% translate "(€/year)" %}</small>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-blue">{{ amount|floatformat:4 }}</span>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
                                     {% if current.prices.fixed_daily_cost %}
                                         <tr class="contract-details xhr-hidden">
                                             <td colspan="3">
-                                                <small>{% translate "Fixed daily costs" %}</small>
+                                                <small>{% translate "Supplier standing charge (€/day)" %}</small>
                                             </td>
                                             <td>
                                                 <span class="badge bg-blue">{{ current.prices.fixed_daily_cost|decimal_html }}</span>

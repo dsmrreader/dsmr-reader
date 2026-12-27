@@ -67,3 +67,24 @@ class EnergySupplierPriceForm(forms.ModelForm):
                     )
                 )
             )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["fixed_daily_cost"].label = _("Supplier standing charge (€/day)")
+        if self.is_bound:
+            self.data = self.data.copy()
+            for field in ("grid_electricity_annual", "grid_gas_annual", "tax_reduction_annual"):
+                self.data.setdefault(self.add_prefix(field), getattr(self.instance, field))
+
+    def clean(self):
+        data = super().clean()
+        start, end = data.get("start"), data.get("end")
+        if not start or not end:
+            return data
+        if start > end:
+            raise forms.ValidationError(_("The end date precedes the start date."))
+        others = EnergySupplierPrice.objects.exclude(pk=self.instance.pk).filter(start__lte=end, end__gte=start)
+        for name in ("grid_electricity_annual", "grid_gas_annual", "tax_reduction_annual"):
+            if data.get(name) and others.filter(**{name + "__gt": 0}).exists():
+                self.add_error(name, _("Another contract already covers this annual charge in the selected period."))
+        return data

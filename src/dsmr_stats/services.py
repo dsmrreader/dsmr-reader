@@ -1,4 +1,5 @@
 import datetime
+from dsmr_consumption import grid
 import logging
 
 from decimal import Decimal
@@ -220,6 +221,7 @@ def create_daily_statistics(day: datetime.date) -> DayStatistics:
         highest_temperature=consumption.get("highest_temperature"),
         average_temperature=consumption.get("average_temperature"),
         fixed_cost=consumption["fixed_cost"],
+        **{k: consumption.get(k, 0) for k in grid.FIELDS},
         # Historic meter position summary, when available
         **meter_positions_kwargs,
     )
@@ -378,6 +380,7 @@ def range_statistics(start: datetime.date, end: datetime.date) -> Dict:
         gas_sum=Sum("gas"),
         gas_cost_sum=Sum("gas_cost"),
         fixed_cost_sum=Sum("fixed_cost"),
+        **{k + "_sum": Sum(k) for k in grid.FIELDS},
         total_cost_sum=Sum("total_cost"),
         temperature_min=Min("lowest_temperature"),
         temperature_max=Max("highest_temperature"),

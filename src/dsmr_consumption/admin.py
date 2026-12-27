@@ -24,6 +24,13 @@ class ConsumptionSettingsAdmin(SingletonModelAdmin):
 class EnergySupplierPriceAdmin(admin.ModelAdmin):
     save_on_top = True
     save_as = True
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        from dsmr_consumption.grid import update_archive
+
+        update_archive(obj, form.changed_data)
+
     change_form_template = "dsmr_consumption/energy_supplier_prices/change_form.html"
     list_display = ("description", "start", "end")
     form = EnergySupplierPriceForm
@@ -58,7 +65,11 @@ class EnergySupplierPriceAdmin(admin.ModelAdmin):
         (
             _("Fixed costs"),
             {
-                "fields": ["fixed_daily_cost"],
+                "description": _(
+                    "Enter annual amounts including VAT. Enter the tax reduction as a positive amount. "
+                    "Changes also adjust archived days in this period."
+                ),
+                "fields": ["fixed_daily_cost", "grid_electricity_annual", "grid_gas_annual", "tax_reduction_annual"],
             },
         ),
     )

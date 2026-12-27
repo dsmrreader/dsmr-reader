@@ -593,6 +593,13 @@ msgstr "Gas"
 msgid "Fixed costs"
 msgstr "Vaste kosten"
 
+msgid ""
+"Enter annual amounts including VAT. Enter the tax reduction as a positive "
+"amount. Changes also adjust archived days in this period."
+msgstr ""
+"Vul jaarbedragen inclusief btw in. Vul de belastingvermindering positief in."
+" Wijzigingen gelden ook voor gearchiveerde dagen binnen deze periode."
+
 msgid "Start"
 msgstr "Start"
 
@@ -614,6 +621,16 @@ msgid ""
 msgstr ""
 "Deze prijs is al ingesteld bij een ander contract met een overlappende "
 "contractdatum: {} ({} - {})"
+
+msgid "Supplier standing charge (€/day)"
+msgstr "Vastrecht leverancier (€/dag)"
+
+msgid "The end date precedes the start date."
+msgstr "De einddatum ligt voor de begindatum."
+
+msgid ""
+"Another contract already covers this annual charge in the selected period."
+msgstr "Dit jaarbedrag is al opgenomen in een overlappend contract."
 
 msgid ""
 "Meter Reading electricity delivered to client (Dutch users: low tariff) in "
@@ -767,6 +784,15 @@ msgstr ""
 "Ongebruikt / Al ingesteld in ander contract / Niet van toepassing in jouw "
 "situatie"
 
+msgid "Electricity network charges (€/year)"
+msgstr "Netbeheer stroom (€/jaar)"
+
+msgid "Gas network charges (€/year)"
+msgstr "Netbeheer gas (€/jaar)"
+
+msgid "Energy tax reduction (€/year)"
+msgstr "Vermindering energiebelasting (€/jaar)"
+
 msgid "Energy supplier price contract"
 msgstr "Energieleverancier contract"
 
@@ -853,20 +879,23 @@ msgstr ""
 "elektra, zorg ervoor dat je <strong>ongebruikte prijzen op nul zet</strong>."
 
 msgid ""
-"Updating prices for (past) days already stored in the Archive does "
-"<strong>not affect</strong> them."
+"Changes to annual charges update archived fixed costs. Recalculate usage "
+"prices separately."
 msgstr ""
-"Prijswijzigingen voor historische dagen die (in het verleden)  in het "
-"Archief zijn opgeslagen, hebben daar <strong>geen effect</strong> op."
+"De jaarbedragen werken door in het archief. Bereken gewijzigde "
+"verbruiksprijzen apart opnieuw."
 
-msgid "In order to reapply price changes retroactively"
-msgstr "Om prijswijzigingen met terugwerkende kracht toe te passen"
+msgid "Supplier standing charge"
+msgstr "Vastrecht leverancier"
 
-msgid "see the FAQ"
-msgstr "zie de FAQ"
+msgid "Electricity network charges"
+msgstr "Netbeheer stroom"
 
-msgid "for a how-to."
-msgstr "voor hoe je dit kan doen."
+msgid "Gas network charges"
+msgstr "Netbeheer gas"
+
+msgid "Energy tax reduction"
+msgstr "Vermindering energiebelasting"
 
 msgid "Input method and DSMR protocol"
 msgstr "Uitleesmethode en DSMR-protocol"
@@ -2122,8 +2151,8 @@ msgstr "tarief 1"
 msgid "tariff 2"
 msgstr "tarief 2"
 
-msgid "Fixed daily costs"
-msgstr "Vaste kosten per dag"
+msgid "(€/year)"
+msgstr "(€/jaar)"
 
 msgid "Meter positions start"
 msgstr "Start meterstanden"
@@ -3559,6 +3588,25 @@ msgstr "Nederlands"
 
 msgid "English"
 msgstr "Engels"
+
+#~ msgid ""
+#~ "Updating prices for (past) days already stored in the Archive does "
+#~ "<strong>not affect</strong> them."
+#~ msgstr ""
+#~ "Prijswijzigingen voor historische dagen die (in het verleden)  in het "
+#~ "Archief zijn opgeslagen, hebben daar <strong>geen effect</strong> op."
+
+#~ msgid "In order to reapply price changes retroactively"
+#~ msgstr "Om prijswijzigingen met terugwerkende kracht toe te passen"
+
+#~ msgid "see the FAQ"
+#~ msgstr "zie de FAQ"
+
+#~ msgid "for a how-to."
+#~ msgstr "voor hoe je dit kan doen."
+
+#~ msgid "Fixed daily costs"
+#~ msgstr "Vaste kosten per dag"
 
 #~ msgid "Weather station Arcen"
 #~ msgstr "Weerstation Arcen"

@@ -37,6 +37,9 @@ class DayStatistics(ModelUpdateMixin, models.Model):
         verbose_name=_("Electricity tariff 2 returned diff"),
         help_text=_("The difference between the first and last reading of the day"),
     )
+    grid_electricity = models.DecimalField(_("Electricity network charges"), max_digits=10, decimal_places=2, default=0)
+    grid_gas = models.DecimalField(_("Gas network charges"), max_digits=10, decimal_places=2, default=0)
+    tax_reduction = models.DecimalField(_("Energy tax reduction"), max_digits=10, decimal_places=2, default=0)
     electricity1_cost = models.DecimalField(  # type: ignore[var-annotated]
         max_digits=8, decimal_places=2, verbose_name=_("Electricity tariff 1 cost")
     )

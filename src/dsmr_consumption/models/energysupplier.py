@@ -76,6 +76,24 @@ class EnergySupplierPrice(ModelUpdateMixin, models.Model):
         ),
     )
 
+    grid_electricity_annual = models.DecimalField(
+        _("Electricity network charges (€/year)"),
+        max_digits=12,
+        decimal_places=4,
+        default=0,
+        validators=[MinValueValidator(0)],
+    )
+    grid_gas_annual = models.DecimalField(
+        _("Gas network charges (€/year)"), max_digits=12, decimal_places=4, default=0, validators=[MinValueValidator(0)]
+    )
+    tax_reduction_annual = models.DecimalField(
+        _("Energy tax reduction (€/year)"),
+        max_digits=12,
+        decimal_places=4,
+        default=0,
+        validators=[MinValueValidator(0)],
+    )
+
     def __str__(self):
         return self.description or gettext("Energy supplier price contract")
 

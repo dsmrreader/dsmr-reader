@@ -1,4 +1,5 @@
 import datetime
+from dsmr_consumption import grid
 import logging
 from datetime import time
 from decimal import Decimal, ROUND_HALF_UP
@@ -444,13 +445,18 @@ def day_consumption(day: datetime.date) -> Dict:
     consumption["total_cost"] += daily_energy_price.fixed_daily_cost  # Raw, not rounded
     consumption["total_cost"] = round_decimal(consumption["total_cost"])
 
+    components = grid.daily(daily_energy_price, day)
+    consumption.update(components)
+    consumption["fixed_cost"] += grid.net(components)
+    consumption["total_cost"] += grid.net(components)
+
     # Current prices as well.
     consumption["energy_supplier_price_electricity_delivered_1"] = daily_energy_price.electricity_delivered_1_price
     consumption["energy_supplier_price_electricity_delivered_2"] = daily_energy_price.electricity_delivered_2_price
     consumption["energy_supplier_price_electricity_returned_1"] = daily_energy_price.electricity_returned_1_price
     consumption["energy_supplier_price_electricity_returned_2"] = daily_energy_price.electricity_returned_2_price
     consumption["energy_supplier_price_gas"] = daily_energy_price.gas_price
-    consumption["energy_supplier_price_fixed_daily_cost"] = daily_energy_price.fixed_daily_cost
+    consumption["energy_supplier_price_fixed_daily_cost"] = daily_energy_price.fixed_daily_cost + grid.net(components)
 
     # Any notes of that day.
     consumption["notes"] = Note.objects.filter(day=day).values_list("description", flat=True)
@@ -669,6 +675,9 @@ def summarize_energy_contracts() -> List[Dict]:
         summary["total_cost"] = Decimal(0)
 
         for price_field, summary_field in MAPPED_PRICE_FIELDS.items():
+            if price_field == "fixed_daily_cost" and any(getattr(current, k) for k in grid.ANNUAL):
+                summary["total_cost"] += summary[summary_field] or 0
+                continue
             if getattr(current, price_field) == 0:
                 continue
 
@@ -686,6 +695,7 @@ def summarize_energy_contracts() -> List[Dict]:
         data.append(
             {
                 "description": current.description,
+                "annual": {k: getattr(current, k) for k in grid.ANNUAL},
                 "start": current.start,
                 "end": current.end,
                 "summary": summary,
@@ -724,6 +734,7 @@ def get_day_prices(day: datetime.date) -> EnergySupplierPrice:
         "electricity_returned_1_price",
         "electricity_returned_2_price",
         "fixed_daily_cost",
+        *grid.ANNUAL,
     )
 
     for current_field in PRICE_FIELDS:

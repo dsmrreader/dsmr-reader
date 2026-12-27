@@ -133,17 +133,9 @@
                             </tr>
                         {% endif %}
 
-                        {% if capabilities.costs and data.fixed_cost %}
-                            <tr>
-                                <td colspan="3">{% translate "Fixed costs" %}</td>
-                                <td>
-                                    {% if data.fixed_cost %}
-                                        <span class="badge bg-black badge-type-cost">{{ data.fixed_cost|default:'-'|decimal_html }}</span>
-                                    {% endif %}
-                                </td>
-                            </tr>
+                        {% if capabilities.costs %}
+                            {% include "dsmr_consumption/fixed_rows.html" with costs=data only %}
                         {% endif %}
-
                         {% if capabilities.costs and data.total_cost %}
                             <tr class="highlight">
                                 <td colspan="3" style="font-weight: bold;">{% translate "Total costs" %}</td>

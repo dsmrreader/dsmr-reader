@@ -125,22 +125,8 @@
                     {% endif %}
                 </td>
             </tr>
-            {% if capabilities.costs and statistics.fixed_cost %}
-                <tr>
-                    <td>
-                        {% translate "Fixed costs" %} <span class="unit">€</span>
-                    </td>
-                    <td>
-                        <span class="unit">
-                            {{ statistics.number_of_days|default:'-' }}
-                            {% blocktranslate count counter=statistics.number_of_days %}day{% plural %}days{% endblocktranslate %}
-                        </span>
-                    </td>
-                    <td>&nbsp;</td>
-                    <td>
-                        <span class="badge bg-black badge-type-cost">{{ statistics.fixed_cost|default:'-'|decimal_html }}</span>
-                    </td>
-                </tr>
+            {% if capabilities.costs %}
+                {% include "dsmr_consumption/fixed_rows.html" with costs=statistics only %}
             {% endif %}
             <tr class="highlight">
                 <td style="font-weight: bold;">{% translate "Total" %}</td>
