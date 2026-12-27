@@ -1,0 +1,10 @@
+{% load grid_costs %}
+{% load dsmr_frontend_extras %}
+{% for label, amount in costs|fixed_rows %}
+    <tr>
+        <td colspan="3">{{ label }}</td>
+        <td>
+            <span class="badge bg-black badge-type-cost">{{ amount|decimal_html }}</span>
+        </td>
+    </tr>
+{% endfor %}

@@ -141,10 +141,11 @@ class TestCases(InterceptCommandStdoutMixin, TestCase):
     @mock.patch("dsmr_backup.services.backup.run")
     @mock.patch("dsmr_dropbox.services.run")
     @mock.patch("dsmr_pvoutput.services.run")
+    @mock.patch("dsmr_consumption.energyzero.run")
     def test_scheduled_processes_modules(self, *mocks):
         """Verify the number of processes and that their module is called."""
         ScheduledProcess.objects.all().update(active=True, planned=timezone.now())
-        self.assertEqual(ScheduledProcess.objects.all().count(), 11)
+        self.assertEqual(ScheduledProcess.objects.all().count(), 12)
         self.assertFalse(any([x.called for x in mocks]))
 
         dsmr_backend.services.schedule.execute_scheduled_processes()
