@@ -10,3 +10,33 @@
 sudo su - dsmrreader
 podman-compose exec /app/dsmr manage.py dsmr_stats_recalculate_prices
 ```
+
+## Network charges and energy tax reduction
+
+Enter the supplier standing charge per day. Enter electricity and gas network
+charges and the tax reduction as positive annual amounts including VAT.
+Remove any amounts already included in the daily charge before adding them
+separately. Recalculate prices after changing the supplier charge or dates.
+
+Each day gets the difference between two successive rounded year-to-date
+amounts, using 365 or 366 days. The reduction is subtracted. Changing an
+annual amount in the admin updates that component on archived days in the
+selected period. Use separate contract periods when rates change.
+
+## Dynamic contracts
+
+Use one non-overlapping contract per rate period. Enter the supplier name and
+select an hourly or quarter-hourly electricity price. Leave fixed electricity
+rates at zero. The purchase price is market price plus purchase fee and tax.
+The feed-in price is market price minus the deduction. Each has its own VAT
+percentage. Gas can stay fixed or use a daily market rate plus fee and tax,
+with purchase VAT. A gas day starts at 06:00 local time.
+
+For manual input use `manage.py dsmr_market_day YYYY-MM-DD INTERVAL PRICE ...`.
+Supply one price in euros per kWh per interval (15 or 60 minutes), in
+chronological order from local midnight, or one price per m³ for gas (1440).
+Enter prices excluding VAT, fees and taxes. Include repeated hours on autumn
+clock changes. Use `--replace` to correct a series and recalculate afterwards.
+
+If prices or interval readings are missing, the dashboard and archive flag
+partial costs. Consumption remains available. Recalculate after filling gaps.

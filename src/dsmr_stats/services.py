@@ -1,4 +1,5 @@
 import datetime
+from dsmr_consumption import grid
 import logging
 
 from decimal import Decimal
@@ -205,6 +206,7 @@ def create_daily_statistics(day: datetime.date) -> DayStatistics:
 
     return DayStatistics(
         day=day,
+        price_pending=consumption.get("price_pending", False),
         total_cost=consumption["total_cost"],
         electricity1=consumption["electricity1"],
         electricity2=consumption["electricity2"],
@@ -220,6 +222,7 @@ def create_daily_statistics(day: datetime.date) -> DayStatistics:
         highest_temperature=consumption.get("highest_temperature"),
         average_temperature=consumption.get("average_temperature"),
         fixed_cost=consumption["fixed_cost"],
+        **{k: consumption.get(k, 0) for k in grid.FIELDS},
         # Historic meter position summary, when available
         **meter_positions_kwargs,
     )
@@ -377,7 +380,9 @@ def range_statistics(start: datetime.date, end: datetime.date) -> Dict:
         electricity_returned_merged_sum=Sum(models.F("electricity1_returned") + models.F("electricity2_returned")),
         gas_sum=Sum("gas"),
         gas_cost_sum=Sum("gas_cost"),
+        price_pending=Count("day", filter=models.Q(price_pending=True)),
         fixed_cost_sum=Sum("fixed_cost"),
+        **{k + "_sum": Sum(k) for k in grid.FIELDS},
         total_cost_sum=Sum("total_cost"),
         temperature_min=Min("lowest_temperature"),
         temperature_max=Max("highest_temperature"),

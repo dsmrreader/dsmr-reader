@@ -24,14 +24,40 @@ class ConsumptionSettingsAdmin(SingletonModelAdmin):
 class EnergySupplierPriceAdmin(admin.ModelAdmin):
     save_on_top = True
     save_as = True
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        from dsmr_consumption.grid import update_archive
+
+        update_archive(obj, form.changed_data)
+
     change_form_template = "dsmr_consumption/energy_supplier_prices/change_form.html"
-    list_display = ("description", "start", "end")
+    list_display = ("description", "supplier", "dynamic", "start", "end")
     form = EnergySupplierPriceForm
     fieldsets = (
         (
             None,
             {
-                "fields": ["start", "end", "description"],
+                "fields": ["start", "end", "description", "supplier"],
+            },
+        ),
+        (
+            _("Dynamic contract"),
+            {
+                "description": _("Enter fees and taxes before VAT. Set fixed prices for " "dynamic tariffs to zero."),
+                "fields": [
+                    "dynamic",
+                    "source",
+                    "interval",
+                    "purchase_fee",
+                    "return_fee",
+                    "energy_tax",
+                    "vat",
+                    "return_vat",
+                    "dynamic_gas",
+                    "gas_fee",
+                    "gas_tax",
+                ],
             },
         ),
         (
@@ -58,7 +84,11 @@ class EnergySupplierPriceAdmin(admin.ModelAdmin):
         (
             _("Fixed costs"),
             {
-                "fields": ["fixed_daily_cost"],
+                "description": _(
+                    "Enter annual amounts including VAT. Enter the tax reduction as a positive amount. "
+                    "Changes also adjust archived days in this period."
+                ),
+                "fields": ["fixed_daily_cost", "grid_electricity_annual", "grid_gas_annual", "tax_reduction_annual"],
             },
         ),
     )

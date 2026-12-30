@@ -67,3 +67,58 @@ class EnergySupplierPriceForm(forms.ModelForm):
                     )
                 )
             )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["fixed_daily_cost"].label = _("Supplier standing charge (€/day)")
+        if self.is_bound:
+            self.data = self.data.copy()
+            for field in ("grid_electricity_annual", "grid_gas_annual", "tax_reduction_annual"):
+                self.data.setdefault(self.add_prefix(field), getattr(self.instance, field))
+
+        if self.is_bound and not self.data.get(self.add_prefix("dynamic")):
+            self.data = self.data.copy()
+            for field in (
+                "source",
+                "interval",
+                "purchase_fee",
+                "return_fee",
+                "energy_tax",
+                "gas_tax",
+                "gas_fee",
+                "vat",
+                "return_vat",
+            ):
+                self.data.setdefault(self.add_prefix(field), getattr(self.instance, field))
+
+    def clean(self):
+        data = super().clean()
+        start, end = data.get("start"), data.get("end")
+        if not start or not end:
+            return data
+        if start > end:
+            raise forms.ValidationError(_("The end date precedes the start date."))
+        others = EnergySupplierPrice.objects.exclude(pk=self.instance.pk).filter(start__lte=end, end__gte=start)
+        for name in ("grid_electricity_annual", "grid_gas_annual", "tax_reduction_annual"):
+            if data.get(name) and others.filter(**{name + "__gt": 0}).exists():
+                self.add_error(name, _("Another contract already covers this annual charge in the selected period."))
+        if data.get("dynamic"):
+            self.validate_dynamic(data, others)
+        elif data.get("dynamic_gas") or others.filter(dynamic=True).exists():
+            raise forms.ValidationError(_("Dynamic gas requires dynamic electricity and contracts must not overlap."))
+        return data
+
+    def validate_dynamic(self, data, others):
+        if not data.get("supplier"):
+            self.add_error("supplier", _("Enter the energy supplier."))
+        if any(value for key, value in data.items() if key.startswith("electricity_")):
+            raise forms.ValidationError(_("Set all four fixed electricity prices to zero."))
+        if data.get("dynamic_gas") and data.get("gas_price"):
+            self.add_error("gas_price", _("Set the fixed gas price to zero."))
+        for key in ("vat", "return_vat"):
+            if not 0 <= (data.get(key) or 0) <= 100:
+                self.add_error(key, _("Enter a percentage from 0 to 100."))
+        if others.exists():
+            raise forms.ValidationError(
+                _("Combine electricity, gas and fixed costs in one dynamic " "contract per period.")
+            )
