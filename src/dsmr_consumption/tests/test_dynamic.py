@@ -1,8 +1,8 @@
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal
+from zoneinfo import ZoneInfo
 
-
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from dsmr_consumption import dynamic
 from dsmr_consumption.models.energysupplier import EnergySupplierPrice, MarketDay
@@ -32,6 +32,22 @@ class TestDynamic(TestCase):
         self.assertEqual(c.gas_price, 2)
         dynamic.current(c, change, True)
         self.assertEqual(c.gas_price, 1)
+
+    @override_settings(TIME_ZONE="Europe/Amsterdam")
+    def test_current_distinguishes_repeated_quarter_at_end_of_dst(self):
+        day = date(2026, 10, 25)
+        prices = ["0"] * 100
+        prices[9] = "0.12"
+        prices[13] = "0.34"
+        MarketDay.objects.create(source="manual", day=day, interval=15, prices=prices)
+        contract = EnergySupplierPrice(source="manual", dynamic=True, interval=15, vat=0)
+        amsterdam = ZoneInfo("Europe/Amsterdam")
+
+        for fold, expected_price in [(0, Decimal("0.12")), (1, Decimal("0.34"))]:
+            with self.subTest(fold=fold):
+                stamp = datetime(2026, 10, 25, 2, 15, tzinfo=amsterdam, fold=fold)
+                dynamic.current(contract, stamp)
+                self.assertEqual(contract.electricity_delivered_1_price, expected_price)
 
     def test_quarter_boundaries(self):
         from dsmr_consumption.models.consumption import ElectricityConsumption
